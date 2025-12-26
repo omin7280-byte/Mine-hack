@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ck_jili_mines Predictor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a1a, #000000, #0a0a1a);
+            color: #e0e0ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(10, 10, 20, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 20, 80, 0.6);
+            border: 1px solid rgba(50, 80, 160, 0.4);
+        }
+        
+        .app-name {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: #4d79ff;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(77, 121, 255, 0.5);
+        }
+        
+        .datetime {
+            font-size: 16px;
+            color: #a0a0ff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(to bottom, #1a3b8b, #152c6b);
+            color: #ffffff;
+            border: 1px solid #4d79ff;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 18px 0;
+            width: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(20, 50, 139, 0.5);
+        }
+        
+        .btn:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #2a4b9b, #253c7b);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(77, 121, 255, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(20, 50, 139, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .login-form {
+            background: rgba(20, 25, 50, 0.7);
+            padding: 22px;
+            border-radius: 10px;
+            margin: 22px 0;
+            border: 1px solid rgba(50, 80, 160, 0.4);
+        }
+        
+        .input-group {
+            margin: 18px 0;
+            position: relative;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px 14px 14px 50px;
+            border-radius: 8px;
+            border: 1px solid #4d79ff;
+            background: rgba(15, 15, 30, 0.8);
+            color: #ffffff;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIf7eF3gWYcEVJ6ESfrBdjjUePDhoeF50rJ3JoTd9CSQ&s') no-repeat center;
+            background-size: contain;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #80abff;
+            box-shadow: 0 0 0 3px rgba(77, 121, 255, 0.3);
+        }
+        
+        .input-group input::placeholder {
+            color: #a0a0ff;
+        }
+        
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 28px 0;
+        }
+        
+        .mine-cell {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(to bottom, #1a3b8b, #152c6b);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(80, 105, 200, 0.5);
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mine-cell.revealed {
+            background: linear-gradient(to bottom, #152c6b, #101d4c);
+            transform: scale(0.95);
+        }
+        
+        .mine-cell.mine {
+            background: linear-gradient(to bottom, #1a3b8b, #152c6b);
+            border: 1px solid #80abff;
+            animation: mineGlow 1.5s infinite alternate;
+        }
+        
+        @keyframes mineGlow {
+            0% { box-shadow: 0 0 8px rgba(128, 171, 255, 0.6); }
+            100% { box-shadow: 0 0 20px rgba(128, 171, 255, 0.9); }
+        }
+        
+        .cell-icon {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cell-question {
+            color: #a0a0ff;
+        }
+        
+        .cell-bomb {
+            color: #ff4d4d;
+        }
+        
+        .cell-coin {
+            color: #ffd700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+        
+        .timer {
+            font-size: 20px;
+            font-weight: 700;
+            color: #80abff;
+            margin: 22px 0;
+            padding: 12px;
+            background: rgba(20, 25, 50, 0.7);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(80, 105, 200, 0.4);
+        }
+        
+        .instructions {
+            font-size: 16px;
+            color: #a0a0ff;
+            margin: 18px 0 25px 0;
+            line-height: 1.5;
+        }
+        
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 30, 0.98);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loading-text {
+            font-size: 24px;
+            color: #80abff;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 0 0 12px rgba(128, 171, 255, 0.7);
+        }
+        
+        .hacking-text {
+            width: 85%;
+            max-width: 520px;
+            height: 220px;
+            background: rgba(15, 20, 40, 0.8);
+            border: 1px solid #4d79ff;
+            border-radius: 8px;
+            padding: 18px;
+            overflow: hidden;
+            color: rgba(160, 179, 255, 0.8);
+            font-family: monospace;
+            font-size: 15px;
+            line-height: 1.5;
+            text-align: left;
+            margin-bottom: 25px;
+        }
+        
+        .hacking-line {
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .server-message {
+            font-size: 16px;
+            color: #99ccff;
+            margin: 15px 0;
+            font-style: italic;
+        }
+        
+        .results-info {
+            background: rgba(20, 25, 50, 0.7);
+            padding: 18px;
+            border-radius: 10px;
+            margin: 22px 0;
+            border: 1px solid rgba(80, 105, 200, 0.4);
+        }
+        
+        .coins-count {
+            font-size: 18px;
+            color: #ffffff;
+            margin: 12px 0;
+            font-weight: 600;
+        }
+        
+        .status-message {
+            font-size: 17px;
+            color: #80abff;
+            margin: 12px 0;
+            font-weight: 500;
+        }
+        
+        .grid-container {
+            display: flex;
+            justify-content: center;
+        }
+        
+        .page {
+            display: none;
+            position: relative;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .prediction-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #80abff;
+            text-shadow: 0 0 10px rgba(128, 171, 255, 0.6);
+        }
+        
+        .cell-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 18px;
+            background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBeU1FFuv5XyyFws0d1RraM90CGuMRvp9ICQAgE9o3IQ&s=10') no-repeat center;
+            background-size: contain;
+            border-radius: 12px;
+        }
+        
+        .background-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #0a0a1a, #000000, #0a0a1a, #000033);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .top-right-logo {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(77, 121, 255, 0.7);
+            border: 2px solid #4d79ff;
+            z-index: 10;
+        }
+        
+        .top-right-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Prediction page specific styles */
+        #predictionPage.container {
+            background: linear-gradient(135deg, #0a1430, #152c6b, #0a1430);
+            border: 1px solid rgba(80, 120, 255, 0.5);
+            box-shadow: 0 8px 25px rgba(0, 30, 100, 0.7);
+        }
+        
+        #predictionPage .mine-cell {
+            background: linear-gradient(to bottom, #1a3b8b, #152c6b);
+            border: 1px solid rgba(80, 120, 255, 0.6);
+        }
+        
+        #predictionPage .mine-cell.revealed {
+            background: linear-gradient(to bottom, #152c6b, #101d4c);
+        }
+        
+        #predictionPage .results-info {
+            background: rgba(20, 30, 70, 0.8);
+            border: 1px solid rgba(80, 120, 255, 0.5);
+        }
+        
+        #predictionPage .login-form {
+            background: rgba(20, 30, 70, 0.8);
+            border: 1px solid rgba(80, 120, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-effect"></div>
+    
+    <!-- Login Page -->
+    <div class="container page active" id="loginPage">
+        <div class="top-right-logo">
+            <img src="https://i.ibb.co/YB6X4VW4/IMG-20250911-134514-711.jpg" alt="App Logo">
+        </div>
+        
+        <h1 class="app-name">CK_JILI_MINES</h1>
+        
+        <div class="datetime" id="datetime">January 12, 2025 12:00:00</div>
+        
+        <div class="app-icon"></div>
+        
+        <h2 class="prediction-title">MINES PREDICTION SYSTEM</h2>
+        <p class="instructions">Enter your User ID to initiate the prediction sequence</p>
+        
+        <div class="login-form">
+            <div class="input-group">
+                <div class="input-icon"></div>
+                <input type="text" id="userId" placeholder="USER ID">
+            </div>
+            <button class="btn" id="connectBtn" onclick="connectToServer()">
+                <i class="fas fa-hard-hat"></i> INITIATE MINING
+            </button>
+        </div>
+    </div>
+    
+    <!-- Prediction Page -->
+    <div class="container page" id="predictionPage">
+        <div class="top-right-logo">
+            <img src="https://i.ibb.co/YB6X4VW4/IMG-20250911-134514-711.jpg" alt="App Logo">
+        </div>
+        
+        <h1 class="app-name">CK_JILI_MINES</h1>
+        
+        <div class="datetime" id="predictionDatetime">January 12, 2025 12:00:00</div>
+        
+        <h2 class="prediction-title">PREDICTION MODULE</h2>
+        <p class="instructions">Initiate the mines prediction algorithm to detect coins</p>
+        
+        <button class="btn" id="predictBtn" onclick="startGame()">
+            <i class="fas fa-diamond"></i> PREDICT NOW
+        </button>
+        
+        <div class="results-info">
+            <div class="coins-count" id="coinsCount">COINS DETECTED: 0/5</div>
+            <div class="status-message" id="statusMessage">SYSTEM READY</div>
+            <div class="timer" id="timer">NEXT PREDICTION: 30S</div>
+        </div>
+        
+        <div class="grid-container">
+            <div class="mines-grid" id="minesGrid">
+                <!-- Grid cells will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-text" id="loadingText">CONNECTING TO MINING SERVER</div>
+        <div class="hacking-text" id="hackingText">
+            <!-- Hacking text will be generated here -->
+        </div>
+        <div class="server-message" id="serverMessage">INITIALIZING CONNECTION</div>
+    </div>
+    
+    <script>
+        let gameActive = false;
+        let coinsFound = 0;
+        let totalCoins = 0;
+        let countdown = 30;
+        let countdownInterval;
+        let minePositions = [];
+        let clockInterval;
+        
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            
+            const dateTimeStr = now.toLocaleDateString('en-US', options);
+            document.getElementById('datetime').textContent = dateTimeStr;
+            document.getElementById('predictionDatetime').textContent = dateTimeStr;
+        }
+        
+        // Show specific page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        // Initialize the game grid
+        function initGrid() {
+            const grid = document.getElementById('minesGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'mine-cell';
+                cell.dataset.index = i;
+                
+                const cellContent = document.createElement('div');
+                cellContent.className = 'cell-content';
+                
+                const icon = document.createElement('div');
+                icon.className = 'cell-icon cell-question';
+                icon.innerHTML = '<i class="fas fa-question"></i>';
+                
+                cellContent.appendChild(icon);
+                cell.appendChild(cellContent);
+                grid.appendChild(cell);
+            }
+        }
+        
+        // Generate hacking text
+        function generateHackingText() {
+            const hackingText = document.getElementById('hackingText');
+            hackingText.innerHTML = '';
+            
+            const lines = [
+                "Accessing system...",
+                "Bypassing security protocols...",
+                "Connecting to database...",
+                "Reading mines data...",
+                "Initializing algorithm...",
+                "Calculating predictions...",
+                "Analyzing results...",
+                "Generating confirmation...",
+                "Running security checks...",
+                "Filtering data...",
+                "Preparing mine predictions...",
+                "Compiling results...",
+                "Finalizing operations...",
+                "Exporting to system..."
+            ];
+            
+            lines.forEach((line, index) => {
+                const p = document.createElement('p');
+                p.className = 'hacking-line';
+                p.textContent = line;
+                p.style.animationDelay = `${index * 0.5}s`;
+                hackingText.appendChild(p);
+            });
+        }
+        
+        // Connect to server and load game
+        function connectToServer() {
+            const userId = document.getElementById('userId').value;
+            if (!userId) {
+                alert('Please enter your User ID');
+                return;
+            }
+            
+            // Show loading overlay
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.getElementById('loadingText').textContent = 'CONNECTING TO MINING SERVER';
+            document.getElementById('serverMessage').textContent = 'AUTHENTICATING USER ID';
+            
+            // Generate hacking text
+            generateHackingText();
+            
+            // Simulate server connection process
+            setTimeout(() => {
+                document.getElementById('loadingText').textContent = 'DOWNLOADING MINES DATA';
+                document.getElementById('serverMessage').textContent = 'ACCESSING PREDICTION DATABASE';
+            }, 2500);
+            
+            setTimeout(() => {
+                document.getElementById('loadingText').textContent = 'INITIALIZING PREDICTION MODULE';
+                document.getElementById('serverMessage').textContent = 'PROCESSING MINING ALGORITHM';
+            }, 5000);
+            
+            // Complete loading after 6.8 seconds
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                
+                // Switch to prediction page
+                showPage('predictionPage');
+                
+                // Initialize game grid
+                initGrid();
+            }, 6800);
+        }
+        
+        // Start the game prediction
+        function startGame() {
+            if (gameActive) return;
+            
+            gameActive = true;
+            coinsFound = 0;
+            document.getElementById('predictBtn').disabled = true;
+            document.getElementById('statusMessage').textContent = 'PREDICTING...';
+            document.getElementById('statusMessage').style.color = '#80abff';
+            
+            // Show loading animation
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.getElementById('loadingText').textContent = 'ANALYZING GRID PATTERNS';
+            document.getElementById('serverMessage').textContent = 'RUNNING PREDICTION ALGORITHM';
+            
+            // Generate hacking text
+            generateHackingText();
+            
+            setTimeout(() => {
+                // Hide loading animation
+                document.getElementById('loadingOverlay').style.display = 'none';
+                
+                // Generate random mine positions (3-5 coins)
+                totalCoins = Math.floor(Math.random() * 3) + 3;
+                minePositions = [];
+                
+                while (minePositions.length < totalCoins) {
+                    const randomPos = Math.floor(Math.random() * 25);
+                    if (!minePositions.includes(randomPos)) {
+                        minePositions.push(randomPos);
+                    }
+                }
+                
+                // Reveal the mine positions
+                revealMines();
+                
+                // Start the countdown timer
+                startCountdown();
+            }, 2500);
+        }
+        
+        // Reveal the mine positions on the grid
+        function revealMines() {
+            const cells = document.querySelectorAll('.mine-cell');
+            
+            cells.forEach((cell, index) => {
+                // Reset all cells first
+                cell.className = 'mine-cell';
+                const cellContent = document.createElement('div');
+                cellContent.className = 'cell-content';
+                
+                const icon = document.createElement('div');
+                icon.className = 'cell-icon cell-question';
+                icon.innerHTML = '<i class="fas fa-question"></i>';
+                
+                cellContent.appendChild(icon);
+                cell.innerHTML = '';
+                cell.appendChild(cellContent);
+                
+                // If this cell has a mine, mark it
+                if (minePositions.includes(index)) {
+                    setTimeout(() => {
+                        cell.classList.add('mine');
+                        const content = document.createElement('div');
+                        content.className = 'cell-content';
+                        
+                        const coinIcon = document.createElement('div');
+                        coinIcon.className = 'cell-icon cell-coin';
+                        coinIcon.innerHTML = '<i class="fas fa-coins"></i>';
+                        
+                        content.appendChild(coinIcon);
+                        cell.innerHTML = '';
+                        cell.appendChild(content);
+                    }, 50 + index * 80);
+                } else {
+                    setTimeout(() => {
+                        cell.classList.add('revealed');
+                        const content = document.createElement('div');
+                        content.className = 'cell-content';
+                        
+                        const bombIcon = document.createElement('div');
+                        bombIcon.className = 'cell-icon cell-bomb';
+                        bombIcon.innerHTML = '<i class="fas fa-bomb"></i>';
+                        
+                        content.appendChild(bombIcon);
+                        cell.innerHTML = '';
+                        cell.appendChild(content);
+                    }, 50 + index * 80);
+                }
+            });
+            
+            // Update coins count
+            document.getElementById('coinsCount').textContent = `COINS DETECTED: ${totalCoins}/5`;
+            document.getElementById('statusMessage').textContent = `PREDICTION COMPLETE! FOUND ${totalCoins} COINS`;
+            document.getElementById('statusMessage').style.color = '#80abff';
+        }
+        
+        // Start the countdown timer
+        function startCountdown() {
+            countdown = 30;
+            document.getElementById('timer').textContent = `NEXT PREDICTION: ${countdown}S`;
+            
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                countdown--;
+                document.getElementById('timer').textContent = `NEXT PREDICTION: ${countdown}S`;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    resetGame();
+                }
+            }, 1000);
+        }
+        
+        // Reset the game after countdown
+        function resetGame() {
+            gameActive = false;
+            document.getElementById('predictBtn').disabled = false;
+            document.getElementById('statusMessage').textContent = 'SYSTEM READY';
+            document.getElementById('statusMessage').style.color = '#80abff';
+            document.getElementById('coinsCount').textContent = 'COINS DETECTED: 0/5';
+            
+            // Reset grid
+            initGrid();
+        }
+        
+        // Initialize the app when page loads
+        window.onload = function() {
+            initGrid();
+            showPage('loginPage');
+            updateDateTime();
+            
+            // Update clock every second
+            clockInterval = setInterval(updateDateTime, 1000);
+            
+            // Improve performance by using will-change on animated elements
+            document.querySelectorAll('.mine-cell').forEach(cell => {
+                cell.style.willChange = 'transform, background-color';
+            });
+        };
+        
+        // Clean up interval on page unload
+        window.onbeforeunload = function() {
+            clearInterval(clockInterval);
+        };
+    </script>
+</body>
+</html>
